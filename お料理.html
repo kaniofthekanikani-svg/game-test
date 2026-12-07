@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Core Keeper 料理シミュレーター</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#222;--card:#fff;--bd:#d8d3c8;--ac:#b4561f;--mu:#777;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--fg:#eee;--card:#2a2926;--bd:#444;--ac:#f08a4b;--mu:#999}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:flex-start;padding:8px;border-bottom:1px solid var(--bd)}
+header h1{font-size:15px;margin:8px 0;text-align:center;flex:1}
+.rt{display:flex;flex-direction:column;gap:6px}
+button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+.ib{width:40px;height:40px;font-size:18px;padding:0}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.4}
+#q{position:fixed;left:8px;right:8px;top:100px;z-index:4;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;box-shadow:0 4px 12px #0003;transform:translateY(-250%);opacity:0;transition:transform .28s ease,opacity .28s;pointer-events:none}#q.o{transform:none;opacity:1;pointer-events:auto}
+main{padding:8px 8px 90px}
+.c{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--g) border-box;padding:8px 12px;margin-bottom:10px;position:relative}
+.c.s{outline:3px solid var(--ac);outline-offset:2px}
+.r0{--g:linear-gradient(#999,#bbb);border-width:1px}
+.r1{--g:linear-gradient(135deg,#3ea35a,#a6e89a);border-width:2px}
+.r2{--g:linear-gradient(135deg,#2a6fdb,#6fd0ff);border-width:3px;box-shadow:0 0 8px #2a6fdb88}
+.r3{--g:linear-gradient(135deg,#8e3fd1,#ff5fd0,#8e3fd1);border-width:4px;box-shadow:0 0 12px #8e3fd1aa,0 0 0 2px #8e3fd133}
+.r4{--g:linear-gradient(135deg,#ffd54a,#ff7a1a,#ffd54a,#fff2a8);border-width:5px;box-shadow:0 0 16px #ffb300cc;animation:gl 1.6s infinite alternate}
+@keyframes gl{to{box-shadow:0 0 28px #ffb300}}
+.kP{border-radius:20px 4px 20px 4px}.kF{border-radius:28px 6px 6px 28px;padding-left:16px}
+.kO{border-radius:3px}.kO::after{content:"";position:absolute;inset:3px;border:1px dashed var(--bd);pointer-events:none}
+.gold{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #d4af37,0 0 8px #2a6fdb88}.ib2{position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:50%;padding:0;font-size:14px}.c h3{padding-right:30px}
+.rw{display:flex;gap:6px}.ra{align-items:flex-end}.ib.on{background:var(--ac);color:#fff}
+.c{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#ts{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:#000c;color:#fff;padding:6px 14px;border-radius:16px;opacity:0;transition:.25s;z-index:8;pointer-events:none;font-size:13px;max-width:90%}#ts.o{opacity:1;transform:translateX(-50%)}
+table.st{width:100%;border-collapse:collapse;font-size:13px}.st th,.st td{border-bottom:1px solid var(--bd);padding:3px 4px;text-align:right}.st td:first-child,.st th:first-child{text-align:left}.st tr.on td{font-weight:700;color:var(--ac)}
+.bfr{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;background:var(--card);cursor:pointer}
+.kD{border-radius:6px 6px 24px 24px}
+.c h3{margin:0;font-size:14px}.m{color:var(--mu);font-size:12px}
+.t{font-size:11px;border-radius:6px;padding:0 6px;border:1px solid currentColor;margin-left:4px;white-space:nowrap}
+.t0{color:#888}.t1{color:#2f9a4d}.t2{color:#2a6fdb}.t3{color:#9a3fd1}.t4{color:#e08a00;font-weight:700}
+ul{margin:2px 0 0;padding-left:18px}
+.tier{border-top:1px dashed var(--bd);margin-top:6px;padding-top:4px}
+.cl{font-size:12px;font-weight:700;color:var(--mu)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center}
+#bar span{flex:1;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ov{display:none;position:fixed;inset:0;background:#0008;z-index:9;align-items:flex-end;justify-content:center}
+#md{background:var(--bg);width:100%;max-width:560px;max-height:85%;overflow:auto;border-radius:14px 14px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#md label{display:block;padding:3px 0}.row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+h4{margin:10px 0 2px}
+</style></head><body>
+<header><div class="rt"><button class="ib" id="bs">⚙</button><div class="rw"><button class="ib" id="bb" disabled>↩</button><button class="ib" id="bt">📊</button></div></div><h1>Core Keeper 料理シミュレーター</h1>
+<div class="rt ra"><button class="ib" id="bq">🔍</button><div class="rw"><button class="ib" id="bv">⭐</button><button class="ib" id="bf">⏷</button></div></div></header>
+<input id="q" placeholder="食材・料理を検索（日本語/英語）">
+<main id="L"></main>
+<div id="bar"><span id="sl"></span><button id="bc">クリア</button><button class="p" id="bk">料理</button></div>
+<div id="ts"></div>
+<div id="ov"><div id="md"></div></div>
+<script>
+// EN|JP|形容詞|名詞|タイプ|表示レア度0-4|P作物/F魚/Oその他|レア化食材|調理満腹|調理効果|そのまま満腹|そのまま効果|?=一部未検証
+const EM={"Mushroom": "🍄", "Giant Mushroom": "🍄", "Heart Berry": "🍓", "Golden Heart Berry": "🍓", "Glow Tulip": "🌷", "Golden Glow Tulip": "🌷", "Bomb Pepper": "🌶️", "Golden Bomb Pepper": "🌶️", "Carrock": "🥕", "Golden Carrock": "🥕", "Puffungi": "🍄", "Golden Puffungi": "🍄", "Bloat Oat": "🌾", "Golden Bloat Oat": "🌾", "Pewpaya": "🥭", "Golden Pewpaya": "🥭", "Pinegrapple": "🍍", "Golden Pinegrapple": "🍍", "Sunrice": "🍚", "Golden Sunrice": "🍚", "Lunacorn": "🌽", "Golden Lunacorn": "🌽", "Grumpkin": "🎃", "Golden Grumpkin": "🎃", "Moorshroom": "🍄", "Glowing Mushroom": "🍄", "Orex Truffle": "🥔", "Dodo Egg": "🥚", "Meadow Milk": "🥛", "Marbled Meat": "🥩", "Larva Meat": "🍖", "Golden Larva Meat": "🍖", "Amber Larva": "🐛", "Atlantean Worm Heart": "🪱", "Oblidra's Heart": "🫀", "Gem Crab": "🦀", "Dagger Fin": "🐠", "Pink Palace Fish": "🐠", "Teal Palace Fish": "🐠", "Crown Squid": "🦑", "Yellow Blister Head": "🐡", "Green Blister Head": "🐡", "Devil Worm": "🪱", "Vampire Eel": "🐍", "Mold Shark": "🦈", "Black Steel Urchin": "🦔", "Azure Feather Fish": "🐠", "Emerald Feather Fish": "🐠", "Spirit Veil": "👻", "Astral Jelly": "🪼", "Pink Coralotl": "🦎", "White Coralotl": "🦎", "Solid Spikeback": "🐡", "Sandy Spikeback": "🐡", "Verdant Dragonfish": "🐉", "Elder Dragonfish": "🐉", "Starlight Nautilus": "🐚", "Beryll Angle Fish": "🐠", "Jasper Angle Fish": "🐠", "Cosmic Form": "🌌", "Terra Trilobite": "🐚", "Litho Trilobite": "🐚", "Greenhorn Pico": "🐌", "Pinkhorn Pico": "🐌"};
+const ACQ={"Heart Berry": "種を植えて栽培する。", "Golden Heart Berry": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Glow Tulip": "種を植えて栽培する。", "Golden Glow Tulip": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Bomb Pepper": "種を植えて栽培する。", "Golden Bomb Pepper": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Carrock": "種を植えて栽培する。", "Golden Carrock": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Puffungi": "種を植えて栽培する。", "Golden Puffungi": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Bloat Oat": "種を植えて栽培する。", "Golden Bloat Oat": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Pewpaya": "種を植えて栽培する。", "Golden Pewpaya": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Pinegrapple": "種を植えて栽培する。", "Golden Pinegrapple": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Sunrice": "種を植えて栽培する。", "Golden Sunrice": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Lunacorn": "種を植えて栽培する。", "Golden Lunacorn": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Grumpkin": "種を植えて栽培する。", "Golden Grumpkin": "対応する種を植えて栽培する際、園芸スキル(Expert gardener)の確率で金色が育つ。", "Orange Cave Guppy": "地下世界の水場で釣れる（確率 37%）。必要な釣りの値 20（木の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Blue Cave Guppy": "地下世界の水場で釣れる（確率 29%）。必要な釣りの値 20（木の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Rock Jaw": "地下世界の水場で釣れる（確率 21%）。必要な釣りの値 20（木の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Gem Crab": "地下世界の水場で釣れる（確率 13%）。必要な釣りの値 20（木の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Yellow Blister Head": "粘土の洞窟の水場で釣れる（確率 37%）。必要な釣りの値 20（木の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Green Blister Head": "粘土の洞窟の水場で釣れる（確率 29%）。必要な釣りの値 20（木の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Devil Worm": "粘土の洞窟の水場で釣れる（確率 21%）。必要な釣りの値 20（木の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Vampire Eel": "粘土の洞窟の水場で釣れる（確率 13%）。必要な釣りの値 20（木の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Dagger Fin": "忘却の遺跡の水場で釣れる（確率 37%）。必要な釣りの値 100（鉄の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Pink Palace Fish": "忘却の遺跡の水場で釣れる（確率 29%）。必要な釣りの値 100（鉄の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Teal Palace Fish": "忘却の遺跡の水場で釣れる（確率 21%）。必要な釣りの値 100（鉄の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Crown Squid": "忘却の遺跡の水場で釣れる（確率 13%）。必要な釣りの値 100（鉄の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Azure Feather Fish": "アゼオスの原生地域の水場で釣れる（確率 37%）。必要な釣りの値 140（真紅石の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Emerald Feather Fish": "アゼオスの原生地域の水場で釣れる（確率 29%）。必要な釣りの値 140（真紅石の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Spirit Veil": "アゼオスの原生地域の水場で釣れる（確率 21%）。必要な釣りの値 140（真紅石の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Astral Jelly": "アゼオスの原生地域の水場で釣れる（確率 13%）。必要な釣りの値 140（真紅石の釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Bottom Tracer": "沈んだ海の水場で釣れる（確率 32%）。必要な釣りの値 180（オクタリンの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Silver Dart": "沈んだ海の水場で釣れる（確率 22%）。必要な釣りの値 180（オクタリンの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Golden Dart": "沈んだ海の水場で釣れる（確率 22%）。必要な釣りの値 180（オクタリンの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Pink Coralotl": "沈んだ海の水場で釣れる（確率 12%）。必要な釣りの値 180（オクタリンの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "White Coralotl": "沈んだ海の水場で釣れる（確率 12%）。必要な釣りの値 180（オクタリンの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Solid Spikeback": "始まりの砂漠の水場で釣れる（確率 26.3%）。必要な釣りの値 220（ガラクサイトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Sandy Spikeback": "始まりの砂漠の水場で釣れる（確率 26.3%）。必要な釣りの値 220（ガラクサイトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Grey Dune Tail": "始まりの砂漠の水場で釣れる（確率 18.8%）。必要な釣りの値 220（ガラクサイトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Brown Dune Tail": "始まりの砂漠の水場で釣れる（確率 18.8%）。必要な釣りの値 220（ガラクサイトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Tornis Kingfish": "始まりの砂漠の水場で釣れる（確率 9.8%）。必要な釣りの値 220（ガラクサイトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Beryll Angle Fish": "光が誘う辺境の水場で釣れる（確率 29.6%）。必要な釣りの値 260（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Glistening Deepstalker": "光が誘う辺境の水場で釣れる（確率 25.9%）。必要な釣りの値 260（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Jasper Angle Fish": "光が誘う辺境の水場で釣れる（確率 18.5%）。必要な釣りの値 260（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Splendid Deepstalker": "光が誘う辺境の水場で釣れる（確率 14.8%）。必要な釣りの値 260（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Cosmic Form": "光が誘う辺境の水場で釣れる（確率 11.1%）。必要な釣りの値 260（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Terra Trilobite": "通路の水場で釣れる（確率 28.6%）。必要な釣りの値 280（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Litho Trilobite": "通路の水場で釣れる（確率 23.8%）。必要な釣りの値 280（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Pinkhorn Pico": "通路の水場で釣れる（確率 19.1%）。必要な釣りの値 280（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Greenhorn Pico": "通路の水場で釣れる（確率 19.1%）。必要な釣りの値 280（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Riftian Lampfish": "通路の水場で釣れる（確率 9.5%）。必要な釣りの値 280（ソラライトの釣りざお以上）。魚の群れ(泡)に投げると必ず魚がかかる。", "Marbled Meat": "成長した畜産動物を倒してドロップ。", "Dodo Egg": "成長したドードーに餌を与え、時間経過でドロップ。", "Meadow Milk": "成長したムーリンに餌を与え、時間経過でドロップ。", "Amber Larva": "ワールド生成時、「忘却の遺跡」のランダムな場所に生成される可能性があるオブジェクトから入手。", "Atlantean Worm Heart": "アトラスワームから100%の確率でドロップ。", "Oblidra's Heart": "空虚の支配者オブリドラから100%の確率でドロップ。", "Mushroom": "「胞子だらけの土」から時間経過で生える。", "Giant Mushroom": "ワールド作成時、地下世界(The Underground)にランダムに生成。", "Moorshroom": "コケむした土壌から時間経過で生えてくる。", "Orex Truffle": "オレックスにエサを与え、時間経過でドロップ。", "Glowing Mushroom": "混沌ゴケから時間経過で生えてくる。", "Larva Meat": "幼虫の巣のオブジェクトや、幼虫、ハイヴマザーなどのドロップ。", "Golden Larva Meat": "幼虫の巣のオブジェクトや、幼虫、ハイヴマザーなどのドロップ。", "Mold Shark": "カビバイオームで釣りをするか、カビの水で釣り上げる。", "Rot Fish": "カビバイオームで釣りをするか、カビの水で釣り上げる。", "Black Steel Urchin": "カビバイオームで釣りをするか、カビの水で釣り上げる。", "Dark Lava Eater": "溶岩から釣り上げる。", "Bright Lava Eater": "溶岩から釣り上げる。", "Verdant Dragonfish": "溶岩から釣り上げる。", "Elder Dragonfish": "溶岩から釣り上げる。", "Starlight Nautilus": "溶岩から釣り上げる。"};
+const TE={So:'🍲',Sa:'🥗',Pu:'🍮',Wr:'🌯',St:'🥩',Di:'🥨',Fi:'🍤',FB:'🍢',Su:'🍣',Ch:'🧀',Ce:'🥣',Sm:'🥤',Cu:'🍛',Sd:'🥪',Ck:'🍰'};
+let DL=[];
+const D=`Mushroom|キノコ|Mushy|Mushroom|So|0|P|0|19|hp4.2|9|hp2.1|キノコの|キノコ|
+Giant Mushroom|ジャンボキノコ|Giant|Mushroom|Sa|2|P|0|31|pe25,mh24|15|pe25|ジャンボ|キノコ|
+Heart Berry|ハートベリー|Hearty|Berry|Pu|0|P|0|19|mh25,hp2.8|9|hp2.8|栄養満点の|ベリー|
+Golden Heart Berry|金色のハートベリー|Hearty|Berry|Pu|2|P|1|18|mh50,hp4.4,pm17.1|9|hp3.9|栄養満点の|ベリー|
+Glow Tulip|発光チューリップ|Glowing|Tulip|Sa|1|P|0|2|bl5,mp1.4|1|bl4:60|発光する|チューリップ|
+Golden Glow Tulip|金色の発光チューリップ|Glowing|Tulip|Sa|2|P|1|2|bl6,mp2.3,mx25|1|bl5:60|発光する|チューリップ|
+Bomb Pepper|爆弾ピーマン|Spicy|Pepper|Wr|1|P|0|10|ms21:60|5|hi11|スパイシーな|ピーマン|
+Golden Bomb Pepper|金色の爆弾ピーマン|Spicy|Pepper|Wr|2|P|1|11|ms26.9:60,ma8.9|5|hi14|スパイシーな|ピーマン|
+Carrock|キャロック|Crunchy|Stone|Di|1|P|0|15|ar23|7|hp4.1|カリカリの|ストーン|
+Golden Carrock|金色のキャロック|Crunchy|Stone|Di|2|P|1|13|ar26,kb18:120|6|hp5.4|カリカリの|ストーン|
+Puffungi|カビキノコ|Puffy|Mold|Ch|1|P|0|10|bdr6,hp5.5|5|hi23|ふくらんだ|カビ|
+Golden Puffungi|金色のカビキノコ|Puffy|Mold|Ch|2|P|1|10|bdr9,hp7.9,bd14:60|5|hi25|ふくらんだ|カビ|
+Bloat Oat|ボウチョウ麦|Filling|Oat|Ce|1|P|0|43|hp9.1|22||お腹いっぱいの|麦|
+Golden Bloat Oat|金色のボウチョウ麦|Filling|Oat|Ce|2|P|1|42|hp12.1,hg10|21||お腹いっぱいの|麦|
+Pewpaya|ピュパイヤ|Juicy|Fruit|Sm|1|P|0|20|hp6.3,pr22.4|10|hp6.3|ジューシーな|フルーツ|
+Golden Pewpaya|金色のピュパイヤ|Juicy|Fruit|Sm|2|P|1|21|hp8.2,pr28.2,ra8.4|10|hp7.4|ジューシーな|フルーツ|
+Pinegrapple|パイグラップル|Sweet|Tropics|Sm|1|P|0|20|hp5.4,pm22.4|10|hp5.4|甘い|トロピカル|
+Golden Pinegrapple|金色のパイグラップル|Sweet|Tropics|Sm|2|P|1|21|hp9,pm28.2,ma8.4|10|hp6.8|甘い|トロピカル|
+Sunrice|サンライス|Radiant|Sun|Cu|1|P|0|13|gl4,mg30|7||燦然たる|サン|
+Golden Sunrice|金色のサンライス|Radiant|Sun|Cu|2|P|1|13|gl4,mg43.3,mb91|7||燦然たる|サン|
+Lunacorn|ルナコーン|Iridescent|Moon|Sd|1|P|0|13|bl4,md30|6||虹色の|ムーン|
+Golden Lunacorn|金色のルナコーン|Iridescent|Moon|Sd|2|P|1|14|bl4,md39.5,mA55.2|7||虹色の|ムーン|
+Grumpkin|ふきげんカボチャ|Lumpy|Lump|So|1|P|0|21|hp4.3,mn45|11|hp4.3|ゴツゴツした|ゴツゴツ|
+Golden Grumpkin|金色のふきげんカボチャ|Lumpy|Lump|So|2|P|1|18|hp6.2,mn71,mi7.2|9|hp5.6|ゴツゴツした|ゴツゴツ|
+Moorshroom|ヌマッシュルーム|Swampy|Moorshroom|So|0|P|0|20|hp6.6,gl4|10|hp3.3,gl4:60|沼っぽい|ヌマッシュルーム|
+Glowing Mushroom|ヒカリキノコ|Eerie|Glowing Mushroom|So|0|P|0|20|pg4,ex34|10|pg4:60,hi-18|ブキミな|ヒカリキノコ|
+Orex Truffle|オレックス・トリュフ|Velvety|Orex Truffle|Di|1|P|0|15|mi12,mnp7|5|hp3.8|スベスベの|オレックス・トリュフ|
+Dodo Egg|ドードーのタマゴ|Yummy|Cream|Ck|0|O|0|30|hp4.3,he25|10|hp4.3|おいしい|クリーム|
+Meadow Milk|牧草地のミルク|Rustic|Creamy|Ch|0|O|0|32|hp2,ap22.9|11|ap22.9:20|素朴な|クリーミー|
+Marbled Meat|霜降り肉|Tender|Meat|St|0|O|0|27|hp2.6,dm13.3|13|hp2.6|柔らかい|肉|
+Larva Meat|幼虫肉|Gooey|Meat|St|0|O|0|22|hp2.8,cr6|11|hp2.8|ネバネバした|肉|
+Golden Larva Meat|金色の幼虫肉|Shiny|Gold|St|2|O|0|25|cr13,lh4|12|cr6:120,lh2:120|光沢のある|金色|
+Amber Larva|琥珀の幼虫|Meaty|Amber|Pu|3|O|0|21|pe50,mh52|11|pe50|肉厚な|琥珀|
+Atlantean Worm Heart|アトラスワームの心臓|Atlantean|Giant|St|3|O|0|27|ah20,pe100|14|hp9.5,pe100|アトラスの|ジャンボ|
+Oblidra's Heart|オブリドラの心臓|False|Hydra|St|3|O|0|29|pg6,ad21.8,pe70|14|pg6,dm21.1,pe70|偽りの|ヒドラ|
+Orange Cave Guppy|オレンジ色の洞窟グッピー|Orange|Guppy|Fi|0|F|0|19|hp2.1,mn8|10|hp2.1|オレンジ色の|グッピー|
+Blue Cave Guppy|青色の洞窟グッピー|Blue|Guppy|Fi|0|F|0|21|hp2.2,mb16|11|hp2.2|青色の|グッピー|
+Rock Jaw|ロックジョー|Rocky|Jaw|FB|1|F|0|22|hp2.5,pm15.9|11|hp2.5|かたい|アゴ|
+Gem Crab|ホウセキガニ|Glimmering|Crab|Su|2|F|0|21|hp3.1,ar14|10|hp3.1|光り輝く|カニ|
+Dagger Fin|カミソリウオ|Sharp|Fin|Fi|0|F|0|21|hp3.9,md23.3|11|hp3.9|鋭い|ヒレ|
+Pink Palace Fish|モモイロキュウデンギョ|Pink|Palace|FB|1|F|0|22|hp3.9,ma9.2|11|hp3.9|桃色の|宮殿|
+Teal Palace Fish|アオミドリキュウデンギョ|Teal|Palace|FB|1|F|0|21|hp4,ra10.4|11|hp4|青緑色の|宮殿|
+Crown Squid|大王イカ|Crowned|Squid|Su|3|F|0|19|hp5,kb19|10|hp5|ド派手な|イカ|
+Yellow Blister Head|イエローブリスターヘッド|Yellow|Blister|Fi|0|F|0|21|hp2.6,sl1|10|hp2.6|黄色の|ブリスター|
+Green Blister Head|緑色のブリスターヘッド|Green|Blister|Fi|0|F|0|20|hp2.5,ac1|10|hp2.5|緑色の|ブリスター|
+Devil Worm|デビルワーム|Devilish|Worm|FB|1|F|0|20|hp3,pr22.8|10|hp3|悪魔の|イモムシ|
+Vampire Eel|吸血ウナギ|Vampiristic|Eel|Su|2|F|0|21|hp3.5,lh3|11|hp3.5|吸血鬼の|ウナギ|
+Mold Shark|カビザメ|Moldy|Shark|Fi|0|F|0|21|hp4.8,pm38.6|10|hp4.8|カビた|サメ|
+Rot Fish|ロットフィッシュ|Rotten|Decay|FB|1|F|0|21|mo1|11|hi-22|腐った|腐敗|
+Black Steel Urchin|クロガネウニ|Black|Urchin|Su|2|F|0|19|hp3.6,ar22,th15|10|hp5.3|黒色の|ウニ|
+Azure Feather Fish|空色のハネウオ|Azure|Feather|Fi|0|F|0|21|hp8.1|10|hp4.1|空色の|羽|
+Emerald Feather Fish|翡翠色のハネウオ|Emerald|Feather|Fi|0|F|0|20|hp3,mx29,mg21|10|hp4.5|翡翠色の|羽|
+Spirit Veil|スピリットベール|Spiritual|Veil|FB|1|F|0|19|ms36.2:120|9|hp4.7|スピリチュアルな|ベール|
+Astral Jelly|星クラゲ|Astral|Jelly|Su|2|F|0|21|hp5.2,fi63|10|hp5.2|星の|クラゲ|
+Bottom Tracer|ボトムトレーサー|Bright Yellow|Barbel|Fi|0|F|0|20|hp5.8,mp2.8|10|hp5.8|山吹色の|バーベル|
+Silver Dart|銀色のダート|Silver|Dart|Su|1|F|0|21|hp5.5,cd31|11|hp5.5|銀色の|ダーツ|
+Golden Dart|金色のダート|Golden|Dart|Su|1|F|0|22|hp5.7,dg11|11|hp5.7|金色の|ダーツ|
+Pink Coralotl|ピンクサンゴウオ|Coral Red|Coral|FB|2|F|0|22|hp4.7,mx50,mb65|11|hp7|コーラルレッドの|コーラル|
+White Coralotl|シロサンゴウオ|White|Coral|FB|2|F|0|19|hp5.8,mi14.8|9|hp5.8|白色の|コーラル|
+Solid Spikeback|ハードスパイクバック|Solid|Spike|Fi|0|F|0|21|ar38,th50|11|hp6.4|頑丈な|スパイク|
+Sandy Spikeback|サンドスパイクバック|Sandy|Spike|Fi|0|F|0|19|mh78,mn206|10|hp7|ザラザラした|スパイク|
+Grey Dune Tail|グレイデューンテール|Grey|Dune|FB|2|F|0|20|hp6.7,ma13.9|10|hp6.7|灰色の|砂丘|
+Brown Dune Tail|ブラウンデューンテール|Brown|Dune|FB|2|F|0|21|hp8.1,ra13.9|11|hp8.1|茶色の|砂丘|
+Tornis Kingfish|トーニスキングフィッシュ|Royal|King|Su|3|F|0|20|hp7.8,dm50.4|10|hp7.8|ロイヤル|キング|
+Dark Lava Eater|ダークラヴァイーター|Dark|Lava|FB|1|F|0|19|hp7.8,lh7|10|hp7.8|暗黒の|溶岩|
+Bright Lava Eater|ブライトラヴァイーター|Bright|Lava|FB|1|F|0|20|hp7.1,he21|10|hp7.1|輝く|溶岩|
+Verdant Dragonfish|グリーンドラゴンフィッシュ|Verdant|Dragon|Fi|2|F|0|21|cd41,bu1|10||緑に覆われた|ドラゴン|
+Elder Dragonfish|エルダードラゴンフィッシュ|Elder|Dragon|Fi|2|F|0|19|cr14,bu1|9||古くからの|ドラゴン|
+Starlight Nautilus|スターライトノーチラス|Sparkling|Starlight|Su|4|F|1|21|hp17.7,cr7,mr8.5,pe100|10|hp17.7,pe100|きらめく|スターライト|
+Beryll Angle Fish|緑柱石のアングルフィッシュ|Encased|Crystal|Su|1|F|0|20|mh136|10|hp7.5|封じられた|クリスタル|
+Glistening Deepstalker|玲瓏なディープストーカー|Glistening|Hunter|Fi|2|F|0|20|dg13,ms27.2:60|10||玲瓏な|ハンター|
+Cosmic Form|宇宙の形状|Cosmic|Cosmos|FB|3|F|0|18|pt30.9|9|hp8.2|宇宙の|コスモ|
+Jasper Angle Fish|碧玉のアングルフィッシュ|Crystallized|Crystal|Su|2|F|0|19|mh96,ar45|9|hp8.5|結晶化した|クリスタル|
+Splendid Deepstalker|華麗なディープストーカー|Splendid|Hunter|Fi|3|F|0|20|dg10,ms21.2:60,mr11.3|10||華麗な|ハンター|
+Terra Trilobite|陸三葉虫|Porous|Fossil|Su|1|F|0|19|mh103,mn344|9||多孔質の|化石|
+Litho Trilobite|岩三葉虫|Brittle|Fossil|Fi|1|F|0|22|hp5.5,mx69,mb79|11|hp8.3|もろい|化石|
+Greenhorn Pico|緑角のピコ|Sticky|Goop|Pu|2|F|0|21|hp6.6:40,mA36.8,mc12|11|hp9.9|ベトベトの|ネバネバ|
+Pinkhorn Pico|ピンク角のピコ|Goopy|Goop|Pu|2|F|0|20|hp9.5,md52.1|10|hp9.5|ネバネバの|ネバネバ|
+Riftian Lampfish|亀裂のランプフィッシュ|Abyssal|Rift|FB|3|F|0|19|hp7.2,mx58,mg27.6,bl5|10|hp5.1,bl5:300|深淵の|亀裂|`;
+const T={So:["Soup","スープ",20],Sa:["Salad","サラダ",5],Pu:["Pudding","プリン",10],Wr:["Wrap","ラップ",15],St:["Steak","ステーキ",20],Di:["Dip Snack","ディップスナック",5],Fi:["Fillet","フィレ",20],FB:["Fish Balls","つみれ",20],Su:["Sushi","スシ",15],Ch:["Cheese","チーズ",5],Ce:["Cereal","シリアル",20],Sm:["Smoothie","スムージー",20],Cu:["Curry","カレー",20],Sd:["Sandwich","サンドイッチ",15],Ck:["Cake","ケーキ",20]};
+// コード:[表示名,%か,既定秒,小数,耐性か]
+const S={hp:["毎秒体力",0,20,1],pe:["永続最大体力(1回のみ)",0,0,0],mh:["最大体力",0,600,0],ms:["移動スピード",1,600,1],bl:["青色の光度",0,600,0],ar:["防具",0,600,0],bdr:["ボスからの被ダメージ減少",1,600,0],gl:["光度",0,600,0],cr:["クリティカルヒット確率",1,600,0],bd:["ボスへの与ダメージ",1,600,0],mo:["カビの感染に耐性",0,600,0,1],cd:["クリティカルヒットダメージ",1,600,0],dg:["回避する確率",1,600,0],pt:["ペットが与えるダメージ",1,600,1],ah:["自分と周辺の味方の毎秒体力",0,20,0],ma:["近接攻撃スピード",1,600,1],ra:["遠距離攻撃スピード",1,600,1],kb:["近接ヒットでのノックバック確率",1,600,0],hg:["走ったときの空腹の消費の減少率",1,600,0],pm:["物理近接ダメージ",1,600,1],pr:["物理遠距離ダメージ",1,600,1],mn:["採掘ダメージ",0,600,0],lh:["近接ヒットで体力",0,600,0],dm:["ダメージ",1,600,1],mi:["採掘スピード",1,600,1],sl:["スライムによる移動速度低下に耐性",0,600,0,1],ac:["酸ダメージに耐性",0,600,0,1],th:["トゲダメージ",0,600,0],fi:["釣り",0,600,0],he:["時間経過の回復量増加",1,600,0],bu:["燃焼に耐性",0,600,0,1],mr:["近接および遠距離攻撃スピード",1,600,1],mp:["マナ/毎秒",0,600,1],mc:["ミニオンクリティカルヒット確率",1,600,0],md:["ミニオンダメージ",1,600,1],mA:["ミニオン攻撃スピード",1,600,1],mx:["最大マナ",0,600,0],mg:["魔法ダメージ",1,600,1],mb:["魔法バリア",0,600,0],pg:["紫色の光度",0,600,0],ap:["防具",1,600,1],mnp:["採掘ダメージ",1,600,0],ex:["爆破ダメージ",1,600,0],ad:["自分と周辺の味方のダメージ",1,600,1],hi:["体力",0,0,0]};
+const HID={ap:1,mnp:1,ex:1,ad:1,hi:1};
+const RN=["コモン","アンコモン","レア","エピック","レジェンド"],RS=["","✦","✦✦","✦✦✦","👑"],V=[1,2,3],CI={P:"🌱",F:"🐟",O:"🥩",D:"🍲"};
+const pe=s=>s.split(",").filter(Boolean).map(x=>{const m=x.match(/^([a-zA-Z]+)(-?[\d.]+)(?::(\d+))?$/);return{c:m[1],v:+m[2],d:m[3]?+m[3]:S[m[1]][2]}});
+const I=D.split("\n").map(l=>{const f=l.split("|");return{n:f[0],j:f[1],adj:f[2],noun:f[3],t:f[4],rr:+f[5],k:f[6],g:+f[7],f:+f[8],e:pe(f[9]),ef:+f[10],ee:pe(f[11]||""),ja:f[12]||f[2],jn:f[13]||f[3],u:f[14]=="?",em:EM[f[0]]||(f[6]=="F"?"🐟":f[6]=="P"?"🌱":"🍖")}});
+const SK=[["eyv","Eat your vegetables!"],["o3","Power of omega-3"],["uen","Utilizing every nutrient"],["ff","Fast food"],["ll","Long-lasting food"]];
+let cfg={eyv:5,o3:5,uen:5,ff:5,ll:5,lang:"ja"};try{Object.assign(cfg,JSON.parse(localStorage.getItem("ckcfg2")||"{}"))}catch(e){}
+let sel=[],cook=null,q="",flt={ing:1,dish:0,r:[],b:[]},view="main",hist=[],buffs=[],bid=0,fav={i:[],d:[]};
+try{const f=JSON.parse(localStorage.getItem("ckfav")||"null");if(f)fav=f}catch(e){}
+const sf=()=>{try{localStorage.setItem("ckfav",JSON.stringify(fav))}catch(e){}};
+const tf=(a,k)=>{const i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);sf()};
+const dk=it=>it.d.a.n+"|"+it.d.b.n+"|"+it.names[0].name;
+const C5=["#999","#3ea35a","#2a6fdb","#9a3fd1","#e08a00"];
+function go(v,c){hist.push({view,cook});view=v;if(c!==undefined)cook=c;render()}
+function back(){const x=hist.pop();if(x){view=x.view;cook=x.cook}render()}
+const tog=v=>view==v?back():go(v);
+let tt=0;function toast(m){const e=document.getElementById("ts");e.textContent=m;e.classList.add("o");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("o"),1700)}
+function eat(it,t){const r=calc(it.d,t),n=(cfg.lang=="ja"?it.names[0].jname:it.names[0].name)+"（"+RN[V[t]]+"）";
+for(const c in r.E)if(c!="pe")buffs.push({id:++bid,c,v:r.E[c].v,d:r.E[c].d,src:n});
+for(const c in r.X)buffs.push({id:++bid,c,v:r.X[c].v,d:r.X[c].d,src:n+" [スキル]"});
+toast(n+" を食べた");if(view=="stat")render()}
+const BASE={mh:100,mx:100,ms:100,mn:20,mp:10};
+function stat(){const sum={};buffs.forEach(b=>sum[b.c]=(sum[b.c]||0)+b.v);const f=x=>Math.round(x*10)/10;
+let h=`<p class="m">初期ステータス: 満腹 70/100・素手ダメージ 9〜11・最大体力 100・最大マナ 100・移動スピード 100%（その他は0）。バフは料理を右スワイプで獲得。同じ効果は合算して表示します（永続最大体力は含めません）。</p><table class="st"><tr><th>ステータス</th><th>初期</th><th>バフ</th><th>合計</th></tr>`;
+Object.keys(S).filter(c=>c!="hi"&&c!="pe").forEach(c=>{const s=S[c],b=BASE[c]||0,v=sum[c]||0,u=s[1]?"%":"";
+h+=s[4]?`<tr class="${v?"on":""}"><td>${s[0]}</td><td>なし</td><td>${v?"あり":"-"}</td><td>${v?"あり":"なし"}</td></tr>`:`<tr class="${v?"on":""}"><td>${s[0]}${s[1]?"(%)":""}</td><td>${f(b)}${u}</td><td>${v?"+"+f(v)+u:"-"}</td><td>${f(b+v)}${u}</td></tr>`});
+h+=`</table><h4>バフ一覧（タップで削除）</h4>`+(buffs.length?buffs.map(b=>{const s=S[b.c];return`<div class="bfr" data-b="${b.id}"><span>${s[0]}${s[4]?"":" +"+b.v+(s[1]?"%":"")}${b.d?`（${dur(b.d)}）`:""}</span><span class="m">${b.src}</span></div>`}).join(""):'<p class="m">バフなし。料理カードを右にスワイプすると食べられます。</p>');return h}
+function favv(){let h=`<h4>お気に入り食材</h4>`;const fi=I.map((x,i)=>[x,i]).filter(([x])=>fav.i.includes(x.n));h+=fi.length?fi.map(([x,i])=>icard(x,i)).join(""):'<p class="m">食材カードを長押しで登録できます。</p>';
+h+=`<h4>お気に入り料理</h4>`;const L=[];fav.d.forEach(k=>{const p=k.split("|"),A=I.find(x=>x.n==p[0]),B=I.find(x=>x.n==p[1]);if(A&&B){const it=dishList([[A,B]]).find(i=>dk(i)==k);if(it)L.push(it)}});return h+(L.length?card(L):'<p class="m">料理カードを長押しで登録できます。</p>')}
+const nm=x=>cfg.lang=="ja"?x.j:x.n,nm2=x=>cfg.lang=="ja"?x.n:x.j,tn=t=>T[t][cfg.lang=="ja"?1:0];
+const re=x=>{const f=Math.floor(x);return Math.abs(x-f-.5)<1e-9?(f%2?f+1:f):Math.round(x)};
+const rd=(x,c)=>S[c][3]?Math.round(x*10)/10:re(x);
+function dishes(a,b){const ps=a.g&&!b.g?[[a,b]]:b.g&&!a.g?[[b,a]]:a===b?[[a,a]]:[[a,b],[b,a]],seen={};
+return ps.map(([p,o])=>({a,b,p,name:`${o.adj} ${p.noun} ${T[p.t][0]}`,jname:`${o.ja}${p.jn}${T[p.t][1]}`,fd:T[p.t][2],t0:a.g||b.g?1:0,u:a.u||b.u})).filter(d=>!seen[d.name]&&(seen[d.name]=1))}
+function calc(d,t){const{a,b}=d,pl=a.k=="P"||b.k=="P",fs=a.k=="F"||b.k=="F",m=[1,1.25,1.5][t]*(a.g&&b.g?1.15:1),uen=cfg.uen*5,ev=cfg.eyv*5;
+const fd=(x,p)=>re(re(x*(1+(uen+(p?ev:0))/100))*m);
+const food=Math.max(fd(d.fd,pl),fd(a.f,a.k=="P"),fd(b.f,b.k=="P")),E={};
+const add=(c,v,du)=>{if(c=="pe"){E[c]=E[c]?{v:E[c].v+v,d:0}:{v,d:0}}else if(!E[c]||E[c].v<v)E[c]={v,d:du}};
+[a,b].forEach(x=>x.e.forEach(e=>add(e.c,e.c=="pe"||S[e.c][4]?e.v:rd(e.v*m,e.c),e.d)));
+const X={};if(fs&&cfg.o3)X.bd={v:cfg.o3*3,d:60};if(cfg.ff)X.ma={v:cfg.ff,d:30};
+for(const c in E)if(E[c].d)E[c].d=re(E[c].d*(1+cfg.ll*.06));for(const c in X)X[c].d=re(X[c].d*(1+cfg.ll*.06));
+return{food,E,X}}
+const dur=s=>s<60?s+"秒":Math.round(s/6)/10+"分";
+const ln=(c,v,d)=>{const s=S[c];return`<li>${s[0]}${s[4]?"":" "+(v>0?"+":"")+v+(s[1]?"%":"")}${d?`（${dur(d)}）`:""}</li>`};
+const eff=r=>{let h=`<li>満腹度 +${r.food}</li>`;for(const c in r.E)h+=ln(c,r.E[c].v,r.E[c].d);if(Object.keys(r.X).length){h+='<li class="m">▼スキル効果（食べたとき）</li>';for(const c in r.X)h+=ln(c,r.X[c].v,r.X[c].d)}return h};
+const tg=t=>`<span class="t t${t}">${RS[t]}${RN[t]}</span>`;
+const al=c=>c=="ar"?["ar","ap"]:c=="mn"?["mn","mnp"]:[c];
+const bufOK=E=>!flt.b.length||flt.b.some(c=>al(c).some(k=>E[k]));
+const rOK=ts=>!flt.r.length||ts.some(t=>flt.r.includes(t));
+const qOK=s=>!q||s.toLowerCase().includes(q);
+function pairs(src){const o=[];if(src.length==1)I.forEach((_,j)=>o.push([I[src[0]],I[j]]));else if(src.length==2)o.push([I[src[0]],I[src[1]]]);else for(let i=0;i<src.length;i++)for(let j=i;j<src.length;j++)o.push([I[src[i]],I[src[j]]]);return o}
+function dishList(ps){const o=[];ps.forEach(([a,b])=>{const g={},arr=[];dishes(a,b).forEach(d=>{const r0=calc(d,d.t0),r1=calc(d,d.t0+1),sg=JSON.stringify([r0,r1]),nn={name:d.name,jname:d.jname,t:d.p.t};if(g[sg]){g[sg].names.push(nn);return}const it={d,r0,r1,names:[nn]};g[sg]=it;arr.push(it)});
+arr.forEach(it=>{const d=it.d;if(!qOK(it.names.map(n=>n.name+n.jname).join("")+a.n+a.j+b.n+b.j))return;if(!rOK([V[d.t0],V[d.t0+1]]))return;if(bufOK(it.r0.E)||bufOK(it.r1.E))o.push(it)})});return o}
+function card(L){DL=L;let h=`<p class="m">${L.length}件${L.length>120?"（先頭120件を表示。検索・絞り込みで減らせます）":""}　タップ:内部計算／右スワイプ:食べる／長押し:お気に入り</p>`;
+L.slice(0,120).forEach((it,k)=>{const{d,r0,r1,names}=it,ja=cfg.lang=="ja",te=[...new Set(names.map(n=>TE[n.t]))].join("");
+h+=`<div class="c kD r${V[d.t0]}" data-d="${k}" style="--g:linear-gradient(135deg,${C5[V[d.t0]]},${C5[V[d.t0+1]]});border-width:${V[d.t0+1]+1}px;box-shadow:0 0 10px ${C5[V[d.t0+1]]}88"><h3>${fav.d.includes(dk(it))?"⭐":""}${te} ${names.map(n=>ja?n.jname:n.name).join(" / ")}</h3><div class="m">${d.a.em}${d.b.em} ${nm(d.a)} + ${nm(d.b)}／${names.map(n=>ja?n.name:n.jname).join(" / ")}</div><div class="tier" data-t="${d.t0}">${tg(V[d.t0])}<ul>${eff(r0)}</ul></div><div class="tier" data-t="${d.t0+1}">${tg(V[d.t0+1])} <span class="m">Master chef</span><ul>${eff(r1)}</ul></div></div>`});return h}
+function trace(d,t){const{a,b}=d,pl=a.k=="P"||b.k=="P",m=[1,1.25,1.5][t]*(a.g&&b.g?1.15:1),uen=cfg.uen*5,ev=cfg.eyv*5,r=calc(d,t),one=(a.g&&!b.g)||(b.g&&!a.g),ll=(1+cfg.ll*.06).toFixed(2);
+const fl=(n,x,p)=>{const k=uen+(p?ev:0),s=re(x*(1+k/100));return`<li>${n}: ${x} ×${(1+k/100).toFixed(2)}=${s} ×${m.toFixed(3)}=${re(s*m)}</li>`};
+const sh=(e,v)=>e?e.v+(e.v!==v?"→"+v:""):"-";
+let h=`<p class="m">主材料: ${nm(d.p)}（${one?"レア化食材が1つだけなので確定":"ランダム決定のため両パターンを表示"}）／タイプ ${tn(d.p.t)}</p><b>① 満腹度</b><span class="m">（スキル倍率→ランク倍率×${m.toFixed(3)}）</span><ul>`+fl(tn(d.p.t)+"の基礎",d.fd,pl)+fl(nm(d.a),d.a.f,d.a.k=="P")+fl(nm(d.b),d.b.f,d.b.k=="P")+`<li>最大値を採用 → <b>${r.food}</b></li></ul><b>② 効果の合成</b><span class="m">（同じ効果は高い方のみ／永続最大体力は合算）</span><ul>`;
+[...new Set(a.e.concat(b.e).map(e=>e.c))].forEach(c=>{const ea=a.e.find(e=>e.c==c),eb=b.e.find(e=>e.c==c),sc=e=>e?(S[c][4]||c=="pe"?e.v:rd(e.v*m,c)):null,va=sc(ea),vb=sc(eb),f=r.E[c],bd=eb&&(!ea||vb>va)?eb.d:ea.d;
+h+=`<li>${S[c][0]}: ${nm(a)} ${sh(ea,va)} / ${nm(b)} ${sh(eb,vb)} → ${c=="pe"?"合算":"採用"} ${f.v}${f.d?`（基礎${dur(bd)}×${ll}=${dur(f.d)}）`:""}</li>`});
+h+=`</ul><b>③ スキル追加</b><span class="m">（食べたときに付く。料理の効果とは別枠）</span><ul>`;
+const xs=Object.keys(r.X);h+=xs.length?xs.map(c=>ln(c,r.X[c].v,r.X[c].d)).join(""):"<li>なし</li>";return h+`</ul>`}
+function explain(it){const d=it.d;modal(`<h3>内部計算</h3><p class="m">${it.names.map(n=>n.name).join(" / ")}<br>${nm(d.a)} + ${nm(d.b)}</p>`+[d.t0,d.t0+1].map(t=>`<div class="tier">${tg(V[t])}${trace(d,t)}</div>`).join(""))}
+function info(i){const x=I[i];modal(`<h3>${fav.i.includes(x.n)?"⭐":""}${x.em} ${nm(x)}</h3><p class="m">${nm2(x)}</p><h4>入手経路</h4><p>${ACQ[x.n]||"入手経路のデータをまだ取得できていません。"}</p>`)}
+function icard(x,i){const es=x.e.map(e=>ln(e.c,e.v,e.d)).join(""),ee=x.ee.map(e=>ln(e.c,e.v,e.d)).join("");
+return`<div class="c k${x.k} r${x.rr} ${x.g&&x.k=="P"?"gold":""} ${sel.includes(i)?"s":""}" data-i="${i}"><button class="ib2" data-info="${i}">ⓘ</button><h3>${x.em} ${nm(x)}${tg(x.rr)}${x.g?'<span class="t t2">料理レア化</span>':""}${x.u?'<span class="t">⚠日本語名未確認</span>':""}</h3><div class="m">${nm2(x)} / ${cfg.lang=="ja"?x.ja+" "+x.jn:x.adj+" "+x.noun} / ${tn(x.t)}</div><div class="cl">調理時</div><ul><li>満腹度 +${x.f}</li>${es}</ul><div class="cl">そのまま食べる</div><ul><li>満腹度 +${x.ef}</li>${ee}</ul></div>`}
+function render(){let h="";
+if(view=="stat")h=stat();else if(view=="fav")h=favv();
+else if(cook){h+=`<p class="m">各食材の調理時の効果は食材自体の説明には載っておらず、そのまま食べると別の効果になることがあります。料理名(タイプ・形容詞)は材料で決まり、タイプは主材料が決めます。レア化食材(金色の作物・スターライトノーチラス)が1つだけならそれが主材料、両方または両方なしの場合はゲームがランダムに決めるため、効果が違う場合のみ別々に表示します。料理は基本アンコモンで、下段はMaster chefで1段上がった場合です。</p>`+card(dishList(pairs(cook)))}
+else{if(flt.ing){I.forEach((x,i)=>{const Es={};x.e.concat(x.ee).forEach(e=>Es[e.c]=1);if(!qOK(x.n+x.j+x.adj+x.noun)||!rOK([x.rr])||!bufOK(Es))return;h+=icard(x,i)})}
+if(flt.dish)h+=`<h4>料理（全組み合わせ）</h4>`+card(dishList(pairs(sel.length?sel:I.map((_,i)=>i))));
+if(!h)h='<p class="m">表示する項目がありません（絞り込み条件を確認）。</p>'}
+document.getElementById("L").innerHTML=h;
+document.getElementById("sl").textContent=sel.length?sel.map(i=>nm(I[i])).join(" + "):"食材を1〜2個タップして選択";
+document.getElementById("bk").disabled=!sel.length;document.getElementById("bb").disabled=!hist.length;document.getElementById("bt").classList.toggle("on",view=="stat");document.getElementById("bv").classList.toggle("on",view=="fav");document.getElementById("bk").textContent=`料理 (${sel.length}/2)`}
+const ov=document.getElementById("ov"),md=document.getElementById("md");
+function modal(h){md.innerHTML=h;ov.style.display="flex"}
+function settings(){modal(`<h3>設定</h3><div class="row"><span>表示言語（食材・料理）</span><select data-k="lang"><option value="ja" ${cfg.lang=="ja"?"selected":""}>日本語</option><option value="en" ${cfg.lang=="en"?"selected":""}>English</option></select></div><h4>料理スキルレベル</h4>`+SK.map(([k,n])=>`<div class="row"><span>${n}</span><select data-k="${k}">${[0,1,2,3,4,5].map(v=>`<option ${cfg[k]==v?"selected":""}>${v}</option>`).join("")}</select></div>`).join("")+`<p class="m">Master chefは各料理に常に「1段上」を併記するため設定項目はありません。</p>`)}
+function filter(){const ck=(a,v)=>a.includes(v)?"checked":"";modal(`<h3>絞り込み</h3><label><input type=checkbox data-f="ing" ${flt.ing?"checked":""}> 食材</label><label><input type=checkbox data-f="dish" ${flt.dish?"checked":""}> 料理</label><h4>レア度（料理はアンコモン/レア/エピックのみ）</h4>${RN.map((n,i)=>`<label><input type=checkbox data-r="${i}" ${ck(flt.r,i)}> ${n}</label>`).join("")}<h4>バフ（チェックしたものを含む食材・料理）</h4>${Object.keys(S).filter(c=>!HID[c]).map(c=>`<label><input type=checkbox data-b="${c}" ${ck(flt.b,c)}> ${S[c][0]}</label>`).join("")}<p><button id="rs">全解除</button></p>`)}
+let pt=null,lpt=0,sup=0;const ssup=()=>{sup=1;setTimeout(()=>sup=0,450)};
+document.addEventListener("pointerdown",e=>{const c=e.target.closest(".c[data-i],.c[data-d]");if(!c||e.target.closest("button"))return;pt={x:e.clientX,y:e.clientY,c,t:e.target.closest(".tier"),done:0};clearTimeout(lpt);const p=pt;
+lpt=setTimeout(()=>{if(pt!==p)return;p.done=1;ssup();if(c.dataset.i!==undefined)tf(fav.i,I[+c.dataset.i].n);else tf(fav.d,dk(DL[+c.dataset.d]));if(navigator.vibrate)navigator.vibrate(30);toast("お気に入りを切り替えました");render()},550)});
+document.addEventListener("pointermove",e=>{if(pt&&(Math.abs(e.clientX-pt.x)>10||Math.abs(e.clientY-pt.y)>10))clearTimeout(lpt)});
+document.addEventListener("pointerup",e=>{clearTimeout(lpt);if(!pt)return;const p=pt;pt=null;if(p.done)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+if(p.c.dataset.d!==undefined&&dx>70&&Math.abs(dy)<40){ssup();const it=DL[+p.c.dataset.d];eat(it,p.t&&p.t.dataset.t!==undefined?+p.t.dataset.t:it.d.t0)}});
+document.addEventListener("pointercancel",()=>{clearTimeout(lpt);pt=null});
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".c"))e.preventDefault()});
+document.addEventListener("click",e=>{const t=e.target,id=t.id;if(sup){sup=0;return}
+const bf=t.closest("[data-b]");if(bf&&view=="stat"){buffs=buffs.filter(x=>x.id!=+bf.dataset.b);render();return}
+if(t===ov){ov.style.display="none";return}
+if(t.dataset.info!==undefined){info(+t.dataset.info);return}
+const dc=t.closest(".c[data-d]");if(dc&&!id){explain(DL[+dc.dataset.d]);return}
+if(id=="bs")settings();else if(id=="bf")filter();
+else if(id=="bq"){const i=document.getElementById("q");i.style.top=(document.querySelector("header").getBoundingClientRect().bottom+6)+"px";i.classList.toggle("o");if(i.classList.contains("o"))setTimeout(()=>i.focus(),280)}
+else if(id=="bc"){sel=[];cook=null;hist=[];view="main";render()}else if(id=="bv")tog("fav");else if(id=="bt")tog("stat")
+else if(id=="bk"){if(sel.length){go("main",[...sel]);scrollTo(0,0)}}
+else if(id=="bb")back()
+else if(id=="rs"){flt={ing:1,dish:0,r:[],b:[]};filter();render()}
+else{const c=t.closest(".c[data-i]");if(c){const i=+c.dataset.i;if(sel.includes(i))sel=sel.filter(x=>x!=i);else{if(sel.length>=2)sel.shift();sel.push(i)}render()}}});
+document.addEventListener("change",e=>{const t=e.target,ds=t.dataset;
+if(ds.k){cfg[ds.k]=ds.k=="lang"?t.value:+t.value;try{localStorage.setItem("ckcfg2",JSON.stringify(cfg))}catch(x){}}
+else if(ds.f)flt[ds.f]=t.checked?1:0;
+else if(ds.r){const v=+ds.r;flt.r=t.checked?[...flt.r,v]:flt.r.filter(x=>x!=v)}
+else if(ds.b){flt.b=t.checked?[...flt.b,ds.b]:flt.b.filter(x=>x!=ds.b)}
+render()});
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
+render();
+</script></body></html>
