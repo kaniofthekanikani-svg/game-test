@@ -1,0 +1,21 @@
+def levelsys(uid):
+
+
+    fiload("baodata.json")
+
+
+    if uid not in udata:
+        udata[uid] = {}
+        udata[uid][xp]= 0
+        udata[uid][level] = 0
+    udata[uid][xp] +=1
+    utmp = udata[uid]
+    resptext = ""
+
+
+    if utmp[xp] >= utmp[level]:
+        utmp[level] +=1
+        utmp[xp] = 0
+        resptext = "**levelup!**\n"
+    resptext = f"{resptext}Lv.{tmp[level]}-# [{utmp[xp]}/{utmp[level]}xp]"
+    udata[uid] = utmp
